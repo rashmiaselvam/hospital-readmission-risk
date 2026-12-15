@@ -2,7 +2,7 @@
 
 Predicting which diabetic inpatients will be readmitted within 30 days of discharge, so a care team with limited staff knows **who to call first**.
 
-**[▶ Live demo](STREAMLIT_LINK_HERE)** · Built with LightGBM, SHAP and Streamlit
+**[▶ Live demo](https://hospital-readmission-risk-analysis.streamlit.app/)** · Built with LightGBM, SHAP and Streamlit
 
 ---
 
