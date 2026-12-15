@@ -76,11 +76,11 @@ Suggested use: **High** → nurse call within 48 h + medication review · **Medi
 
 LightGBM's probabilities closely match reality (top decile: predicted 22.2%, actual 22.4%), so its risk percentages can be shown directly. Logistic Regression with `class_weight='balanced'` ranks well but inflates probabilities ~3× (says 73% when the truth is ~21%) — class weighting helps ranking but distorts probabilities.
 
-![Calibration](artifacts/calibration.png)
+![Calibration](calibration.png)
 
 ## What drives risk (SHAP)
 
-![SHAP summary](artifacts/shap_summary.png)
+![SHAP summary](shap_summary.png)
 
 1. **Discharge destination** — by far the strongest signal. Going home lowers risk; discharge to rehab or a nursing facility raises it. Going home *with* a home-health nurse also lowers risk.
 2. **Prior inpatient admissions** — the largest individual pushes (up to +1.8 log-odds). Readmission rate rises from 8.4% (0 prior) to 36.4% (5+ prior).
