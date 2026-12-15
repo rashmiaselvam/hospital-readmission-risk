@@ -16,6 +16,8 @@ import streamlit as st
 import matplotlib.pyplot as plt
 
 st.set_page_config(page_title="Readmission Risk", page_icon="🏥", layout="wide")
+st.markdown("<style>.block-container{padding-top:2rem;padding-bottom:1rem;max-width:1200px}</style>",
+            unsafe_allow_html=True)
 
 ART = "."
 
@@ -227,19 +229,19 @@ elif risk >= meta["t_med"]:
 else:
     tier, colour, action = "LOW", "#2ca02c", "Standard discharge"
 
-c1, c2, c3 = st.columns(3)
-c1.metric("30-day readmission risk", f"{risk*100:.1f}%",
-          f"{(risk/meta['base_rate']):.1f}× average", delta_color="inverse")
-c2.markdown(f"<div style='padding-top:6px'>Risk tier</div>"
-            f"<div style='font-size:2rem;font-weight:700;color:{colour}'>{tier}</div>",
-            unsafe_allow_html=True)
-c3.markdown(f"<div style='padding-top:6px'>Suggested action</div>"
-            f"<div style='font-size:1.1rem;font-weight:600'>{action}</div>",
-            unsafe_allow_html=True)
-
-st.caption(f"Average patient: {meta['base_rate']*100:.1f}% · "
-           f"Medium ≥ {meta['t_med']*100:.1f}% · High ≥ {meta['t_high']*100:.1f}% · "
-           f"LACE (computed): {row['LACE']}")
+with st.container(border=True):
+    c1, c2, c3 = st.columns([1, 0.8, 1.6])
+    c1.metric("30-day readmission risk", f"{risk*100:.1f}%",
+              f"{(risk - meta['base_rate'])*100:+.1f} pts vs average", delta_color="inverse")
+    c2.markdown(f"<div style='font-size:0.875rem'>Risk tier</div>"
+                f"<div style='font-size:2.2rem;font-weight:700;color:{colour};line-height:1.3'>{tier}</div>",
+                unsafe_allow_html=True)
+    c3.markdown(f"<div style='font-size:0.875rem'>Suggested action</div>"
+                f"<div style='font-size:1.1rem;font-weight:600;padding-top:8px'>{action}</div>",
+                unsafe_allow_html=True)
+    st.caption(f"Average patient: {meta['base_rate']*100:.1f}% · "
+               f"Medium ≥ {meta['t_med']*100:.1f}% · High ≥ {meta['t_high']*100:.1f}% · "
+               f"LACE (computed): {row['LACE']}")
 
 
 # ---------------------------------------------------------------- explain
@@ -283,27 +285,37 @@ def show_value(col):
 
 
 st.subheader("Why this score?")
-left, right = st.columns([1, 1])
+left, right = st.columns([1, 1.4], gap="large")
 
 with left:
+    lines = []
     for col, val in top.items():
-        arrow = "🔺 raises" if val > 0 else "🔻 lowers"
-        st.markdown(f"**{FRIENDLY.get(col, col.capitalize())}** = {show_value(col)} → {arrow} risk")
+        icon = "🔺" if val > 0 else "🔻"
+        lines.append(f"{icon} **{FRIENDLY.get(col, col.capitalize())}**: {show_value(col)}")
+    st.markdown("  \n".join(lines))
+    st.caption("🔺 raises risk · 🔻 lowers risk")
 
 with right:
-    fig, ax = plt.subplots(figsize=(5, 3.6))
     t = top[::-1]
+    fig, ax = plt.subplots(figsize=(5.6, 3.6))
     ax.barh([FRIENDLY.get(c, c) for c in t.index], t.values,
-            color=["#d62728" if v > 0 else "#1f77b4" for v in t.values])
+            color=["#d62728" if v > 0 else "#1f77b4" for v in t.values], height=0.6)
     ax.axvline(0, color="grey", lw=0.8)
-    ax.set_xlabel("Push on risk (SHAP, log-odds)")
-    ax.tick_params(labelsize=8)
-    plt.tight_layout()
-    st.pyplot(fig)
+    for s in ["top", "right", "left"]:
+        ax.spines[s].set_visible(False)
+    ax.tick_params(axis="y", length=0, labelsize=11)
+    ax.tick_params(axis="x", labelsize=9)
+    ax.set_xticks([])
+    ax.set_xlabel("←  lowers risk   ·   raises risk  →", fontsize=10)
+    fig.tight_layout()
+    st.pyplot(fig, use_container_width=True)
+    plt.close(fig)
 
-st.info("SHAP shows how the model uses each feature given all the others — "
-        "it is not a causal effect. E.g. a long stay can *lower* risk once LACE and "
-        "comorbidities are accounted for, likely reflecting thorough inpatient care.")
+with st.expander("How to read this"):
+    st.write("Each bar shows how much one feature pushed this patient's risk up (red) or down (blue), "
+             "compared with an average patient. These are SHAP values: they show how the model uses each "
+             "feature given all the others, not a causal effect. For example, a long stay can *lower* risk "
+             "once LACE and comorbidities are accounted for, likely reflecting thorough inpatient care.")
 
 st.divider()
 st.caption("⚠️ Portfolio demo only — not a medical device and not for clinical decisions. "
