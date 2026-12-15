@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 
 st.set_page_config(page_title="Readmission Risk", page_icon="🏥", layout="wide")
 
-ART = "artifacts"
+ART = "."
 
 
 # ---------------------------------------------------------------- loading
