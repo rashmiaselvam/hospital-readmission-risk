@@ -1,0 +1,4 @@
+model,ROC_AUC,PR_AUC,recall@top10%,precision@top10%,lift@top10%,recall@top20%,precision@top20%,lift@top20%
+LACE (baseline),0.55,0.102,0.123,0.11,1.226,0.241,0.108,1.206
+Logistic Regression,0.648,0.171,0.234,0.21,2.34,0.378,0.17,1.89
+LightGBM,0.657,0.185,0.249,0.224,2.491,0.394,0.177,1.969
