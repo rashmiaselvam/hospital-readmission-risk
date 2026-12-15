@@ -1,0 +1,9 @@
+streamlit
+scikit-learn==1.6.1
+lightgbm==4.6.0
+shap==0.54.1
+pandas==2.2.3
+numpy==2.4.6
+scipy
+joblib
+matplotlib
